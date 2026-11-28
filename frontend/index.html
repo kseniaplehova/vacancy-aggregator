@@ -5,9 +5,54 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Вакансии из нескольких источников без повторов" />
     <title>Агрегатор вакансий</title>
+    <style>
+      .boot {
+        max-width: 480px;
+        margin: 80px auto;
+        padding: 0 20px;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        text-align: center;
+        color: #667085;
+      }
+      .boot pre {
+        margin-top: 12px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        text-align: left;
+        font-size: 12px;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" id="boot">
+        <p id="boot-text">Загрузка вакансий…</p>
+        <pre id="boot-details"></pre>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var errors = [];
+        function show(text) {
+          var box = document.getElementById("boot-text");
+          if (!box) return;
+          box.textContent = text;
+          document.getElementById("boot-details").textContent = errors.concat([navigator.userAgent]).join("\n");
+        }
+        window.addEventListener(
+          "error",
+          function (event) {
+            var target = event.target || {};
+            errors.push(event.message || "Не загрузился файл: " + (target.src || target.href || "неизвестно"));
+            show("Не удалось запустить сайт. Пришлите снимок этого экрана.");
+          },
+          true
+        );
+        setTimeout(function () {
+          show("Сайт загружается слишком долго. Обновите страницу; если не поможет, пришлите снимок этого экрана.");
+        }, 15000);
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
